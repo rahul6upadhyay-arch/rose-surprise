@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>143 • A rose for you</title>
+<!-- A rose made of "I love you" in 143 languages. By Sadman, asksadman.com. Open this file in Chrome on a computer. -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=block" rel="stylesheet" />
+<style>
+  body {
+    margin: 0;
+    background: #06030d;
+    display: grid;
+    height: 100dvh;
+    place-items: center;
+  }
+  canvas {
+    display: block;
+    width: min(100vw, 56.25dvh);
+  }
+  .controls {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    z-index: 10;
+    padding: 0 16px;
+    pointer-events: none;
+  }
+  .controls button {
+    pointer-events: auto;
+    color: #fff4e5;
+    background: rgba(28, 15, 35, .82);
+    border: 1px solid rgba(255, 220, 235, .65);
+    border-radius: 999px;
+    padding: 12px 22px;
+    font: 16px Arial, sans-serif;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, .35);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .controls button:active { transform: scale(.97); }
+</style>
+<canvas width="1080" height="1920" aria-label="A rose made of 143 ways to say I love you."></canvas>
+<div class="controls" aria-label="Animation controls">
+  <button id="playPause" type="button">⏸ Pause</button>
+  <button id="restart" type="button">↻ Restart</button>
+</div>
+<script>
+// ---- languages.js ----
+const languages = [
+  ["Bengali", "আমি তোমাকে ভালোবাসি"],
+  ["Mi’kmaq", "Kesalul"],
+  ["Swati", "Ngiyakutsandza"],
+  ["Hausa", "Ina son ki"],
+  ["Portuguese (Brazil)", "Eu te amo"],
+  ["Somali", "Waan ku jeclahay"],
+  ["Buryat", "Би шамдаа дуратайб"],
+  ["Marathi", "माझं तुझ्यावर प्रेम आहे"],
+  ["Thai", "ผมรักคุณ"],
+  ["Hebrew", "אני אוהב אותך"],
+  ["Inuktitut", "ᓇᒡᓕᒋᕙᒋᑦ"],
+  ["Mohawk", "Konnorónhkhwa"],
+  ["Kyrgyz", "Мен сени сүйөм"],
+  ["Swedish", "Jag älskar dig"],
+  ["Esperanto", "Mi amas vin"],
+  ["Kannada", "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ"],
+  ["Hiligaynon", "Palangga ta ka"],
+  ["Yoruba", "Mo nífẹ̀ẹ́ rẹ"],
+  ["Telugu", "నేను నిన్ను ప్రేమిస్తున్నాను"],
+  ["Chuvash", "Эпӗ сана юрататӑп"],
+  ["Tok Pisin", "Mi lavim yu"],
+  ["Lingala", "Nalingi yo"],
+  ["Japanese", "愛してる"],
+  ["Lao", "ຂ້ອຍຮັກເຈົ້າ"],
+  ["West Frisian", "Ik hâld fan dy"],
+  ["Finnish", "Rakastan sinua"],
+  ["Czech", "Miluji tě"],
+  ["Tsonga", "Ndza ku rhandza"],
+  ["Azerbaijani", "Səni sevirəm"],
+  ["Nahuatl", "Nimitztlazohtla"],
+  ["German", "Ich liebe dich"],
+  ["Slovenian", "Ljubim te"],
+  ["Malagasy", "Tiako ianao"],
+  ["Burmese", "ချစ်ပါတယ်"],
+  ["Punjabi", "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ"],
+  ["Indonesian", "Aku cinta kamu"],
+  ["Haitian Creole", "Mwen renmen ou"],
+  ["Cornish", "My a’th kar"],
+  ["Luganda", "Nkwagala"],
+  ["Latvian", "Es mīlu tevi"],
+  ["Slovak", "Ľúbim ťa"],
+  ["Odia", "ମୁଁ ତୁମକୁ ଭଲପାଏ"],
+  ["Māori", "Kei te aroha au ki a koe"],
+  ["Georgian", "მიყვარხარ"],
+  ["Ilocano", "Ayayatenka"],
+  ["Polish", "Kocham cię"],
+  ["Manx", "Ta graih aym ort"],
+  ["Spanish", "Te amo"],
+  ["Romanian", "Te iubesc"],
+  ["Dutch", "Ik hou van jou"],
+  ["Lithuanian", "Aš tave myliu"],
+  ["Tajik", "Ман туро дӯст медорам"],
+  ["Sinhala", "මම ඔයාට ආදරෙයි"],
+  ["Tongan", "ʻOku ou ʻofa ʻia koe"],
+  ["Maltese", "Inħobbok"],
+  ["Hindi", "मुझे तुमसे प्यार है"],
+  ["Kapampangan", "Kaluguran daka"],
+  ["Pangasinan", "Inaro taka"],
+  ["Estonian", "Ma armastan sind"],
+  ["Papiamentu", "Mi stima bo"],
+  ["Guaraní", "Rohayhu"],
+  ["Assamese", "মই তোমাক ভাল পাওঁ"],
+  ["Wolof", "Dama la bëgg"],
+  ["Alutiiq", "Qunukamken"],
+  ["Macedonian", "Те сакам"],
+  ["Sundanese", "Abdi bogoh ka anjeun"],
+  ["Korean", "사랑해"],
+  ["Igbo", "A hụrụ m gị n’anya"],
+  ["Kazakh", "Мен сені сүйемін"],
+  ["Pashto", "زه له تا سره مینه لرم"],
+  ["Central Bikol", "Namumutan taka"],
+  ["Tswana", "Ke a go rata"],
+  ["Amharic", "አፈቅርሻለሁ"],
+  ["Mongolian", "Би чамд хайртай"],
+  ["Malayalam", "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു"],
+  ["Croatian", "Volim te"],
+  ["Armenian", "Ես քեզ սիրում եմ"],
+  ["Swahili", "Nakupenda"],
+  ["Tamil", "நான் உன்னைக் காதலிக்கிறேன்"],
+  ["Occitan", "T’aimi"],
+  ["Irish", "Tá grá agam duit"],
+  ["Malay", "Saya sayang kamu"],
+  ["Turkish", "Seni seviyorum"],
+  ["Kurdish (Kurmanji)", "Ez ji te hez dikim"],
+  ["Norwegian", "Jeg elsker deg"],
+  ["Danish", "Jeg elsker dig"],
+  ["Vietnamese", "Anh yêu em"],
+  ["Kinyarwanda", "Ndagukunda"],
+  ["Mandarin", "我爱你"],
+  ["Quechua", "Noqa munakuyki"],
+  ["Icelandic", "Ég elska þig"],
+  ["Hawaiian", "Aloha wau iā ʻoe"],
+  ["Shona", "Ndinokuda"],
+  ["Arabic", "أحبك"],
+  ["Luxembourgish", "Ech hunn dech gär"],
+  ["Venda", "Ndi a ni funa"],
+  ["Asturian", "Quiérote"],
+  ["Galician", "Quérote"],
+  ["Romani", "Kamav tut"],
+  ["Urdu", "مجھے تم سے پیار ہے"],
+  ["Ojibwe", "Gizaagi'in"],
+  ["Welsh", "Dw i’n dy garu di"],
+  ["Greenlandic", "Asavakkit"],
+  ["Northern Sámi", "Mun ráhkistan du"],
+  ["Cherokee", "ᎬᎨᏳᎢ"],
+  ["Latin", "Ego te amo"],
+  ["Hungarian", "Szeretlek"],
+  ["Akan (Twi)", "Medɔ wo"],
+  ["Sakha", "Мин эйигин таптыыбын"],
+  ["Bemba", "Nalikutemwa"],
+  ["Italian", "Ti amo"],
+  ["Bulgarian", "Обичам те"],
+  ["Nepali", "म तिमीलाई माया गर्छु"],
+  ["Albanian", "Të dua"],
+  ["Catalan", "T’estimo"],
+  ["Ukrainian", "Я тебе кохаю"],
+  ["Khmer", "បងស្រឡាញ់អូន"],
+  ["Sranan Tongo", "Mi lobi yu"],
+  ["French", "Je t’aime"],
+  ["Yiddish", "איך האָב דיך ליב"],
+  ["Tagalog", "Mahal kita"],
+  ["Persian", "دوستت دارم"],
+  ["Bashkir", "Мин һине яратам"],
+  ["Faroese", "Eg elski teg"],
+  ["Fijian", "Au domoni iko"],
+  ["Scottish Gaelic", "Tha gaol agam ort"],
+  ["Turkmen", "Men seni söýýärin"],
+  ["Belarusian", "Я цябе кахаю"],
+  ["Afrikaans", "Ek het jou lief"],
+  ["Chichewa", "Ndimakukonda"],
+  ["Uzbek", "Men seni sevaman"],
+  ["Xhosa", "Ndiyakuthanda"],
+  ["English", "I love you"],
+  ["Greek", "Σε αγαπώ"],
+  ["Yup’ik", "Kenkamken"],
+  ["Cebuano", "Gihigugma tika"],
+  ["Zulu", "Ngiyakuthanda"],
+  ["Breton", "Me az kar"],
+  ["Russian", "Я тебя люблю"],
+  ["Serbian", "Ја те волим"],
+  ["Tatar", "Мин сине яратам"],
+  ["Gujarati", "હું તને પ્રેમ કરું છું"],
+  ["Basque", "Maite zaitut"],
+];
+</script>
+<script>
+// ---- garden.js ----
+// Parametric flower. Distances are in stem lengths / 4, y is up.
+const surface = `
+uniform float t;
+#define PI 3.14159265
+#define S(a,b,x) smoothstep(a,b,x)
+
+float openRose(){return S(2.,12.,t);}
+
+float rise(){return S(9.,16.,t);}
+float leave(){return S(23.6,27.45,t);}
+float flight(){return S(10.6,19.,t)*(1.-leave());}
+float turn(){return -.75+.142*min(t,12.)+.70*rise()+.08*S(16.,23.,t)+1.01*leave()+.06*S(21.,24.,t)+.15*S(26.4,29.,t);}
+float tilt(){return .07+1.08*S(3.,14.,t)+.35*rise()-.88*leave();}
+vec3 stem(float k){
+ return vec3(-.21*sin(k*5.7)+k*.14,-4.25*k,.14*sin(k*6.));
+}
+vec3 petal(float i,float u,float v){
+ float f=(i+.6)/32.;
+ float seed=i*9.4;
+ float b=S(2.3+4.6*(1.-f),10.7+2.45*(1.-f),t);
+ float a=i*2.399963-.44*v+.08*sin(seed)+u*(1.51-.65*f+.13*cos(seed))*(1.05-.18*v);
+ float lip=pow(v,5.);
+ float w=1.-.39*u*u-.038*exp(-u*u*55.)+.035*sin(u*6.+seed)+.012*sin(15.*u+seed);
+ float h=v*w;
+ float r=.025+(.03+.26*f)*v+(.09+.40*f)*sin(h*2.6);
+ float outR=.013+(.10+1.69*f)*sin(h*1.54)+(.068+.7*f)*lip*w*w+.22*f*h;
+ r=mix(r,outR,b)+.11*u*v*(.22+f)+.035*f*lip*sin(11.*u+seed);
+ float y=mix((2.03-.23*f)*h,(1.59-.64*f*f)*sin(h*1.65)-(.055+.42*f*f)*lip*w,b);
+ y+=lip*(.047*cos(8.*u+seed)+.024*cos(4.*u+seed)+.054*sin(seed))*(.28+f)+.095*u*v;
+ return vec3(r*cos(a),y,r*sin(a));
+}
+vec3 leaf(float j,float u,float v){
+ float k=.245+j*.255;
+ vec3 start=stem(k);
+ float side=mod(j,2.)<.5?1.:-1.;
+ float a=.44-j*.41+.12*sin(t*.84+j);
+ vec3 dir=vec3(cos(a)*side,0.,sin(a)*side);
+ float l=(1.58-.17*j);
+ float w=pow(max(sin(v*PI),.0),.92)*(.38-.048*j)*(1.+.023*cos(98.*v));
+ vec3 p=start+dir*l*v+vec3(0.,.57*v+.32*sin(3.44*v)+.07*v*sin(t+j),0.);
+ p+=vec3(-sin(a)*.6,.84,cos(a)*.6)*u*w+vec3(0.,-.2,.42)*abs(u)*w;
+ return p;
+}
+vec3 world(float i,float u,float v){
+ if(i<32.) return petal(i,u,v);
+ if(i<33.)return stem(v)+vec3(.047*cos(PI*u),0.,.047*sin(PI*u))*(1.-.95*v+.78*exp(-22.*v));
+ if(i<36.)return leaf(i-33.,u,v);
+ float a=(i-36.)*1.256637+.33*u*(1.-v);
+ float r=.04+.82*v;
+ return vec3(cos(a)*r,.12*sin(4.*v)+.2*v-.29*v*openRose(),sin(a)*r);
+}
+
+// Follow a fixed position on an unfurling petal, including during the pullback.
+vec3 project(vec3 p){
+ float a=turn(),b=tilt();
+ float sweep=S(14.,22.3,t);
+ vec3 target=petal(21.,mix(.25,-.033,sweep),mix(.78,33.5/36.,sweep));
+ vec3 center=vec3(0.,.18+.67*S(3.9,9.5,t)+.32*rise()-1.72*leave(),0.);
+ p-=mix(center,target,S(11.2,17.8,t)*(1.-leave()));
+ p.xz=mat2(cos(a),sin(a),-sin(a),cos(a))*p.xz;
+ p.yz=mat2(cos(b),sin(b),-sin(b),cos(b))*p.yz;
+ float width=5.09+.63*sin(PI*openRose())+1.05*openRose();
+ width*=exp(-1.97*flight()-.48*S(18.,23.65,t)*(1.-leave()));
+ float d=10.-p.z;
+ return vec3(p.xy*vec2(1.,.5625)*20./(width*d),-p.z*.09);
+}
+`;
+const vertex =
+  `#version 300 es
+precision highp float;
+in vec4 data;
+out vec3 coord;
+` +
+  surface +
+  `
+void main(){
+ coord=data.xyz;
+ gl_Position=vec4(project(world(data.x,data.y,data.z)),1.);
+}`;
+const frag = `#version 300 es
+precision highp float;
+in vec3 coord;
+out vec4 outColor;
+uniform sampler2D words;
+uniform float t;
+uniform int debugMode;
+#define S(a,b,x) smoothstep(a,b,x)
+float hash(float v){return fract(sin(v*2.137)*7386.1);}
+void main(){
+ float i=floor(coord.x+.5),u=coord.y,v=coord.z;
+ bool green=i>=32.;
+ // Each cell is one complete shaped line. Only the glyphs emit light.
+ vec2 rows=vec2(10.,36.);
+ if(i==32.) rows=vec2(91.,6.);
+ if(i>32.) rows=i<36.?vec2(12.,21.):vec2(7.,9.);
+ vec2 st=vec2(.5-.5*u,v);
+ if(green)st=vec2(v,.5-.5*u);
+ vec2 grid=st*rows;
+ vec2 du=dFdx(grid),dv=dFdy(grid);
+ float parity=du.x*dv.y-du.y*dv.x;
+ vec2 axis=vec2(dv.y,-du.y)*sign(parity);
+ float orient=axis.x>0.?1.:-1.;
+ vec2 flip=vec2(orient,-sign(parity)*orient);
+ float row=floor(grid.y);
+ grid.x+=i==21.&&abs(row-33.)<=1.?.336:.35*sin(row*29.+i*73.);
+ float col=floor(grid.x);
+ float index=row*rows.x+col+i*433.;
+ float id=mod(index*37.,143.);
+ if(id==59.)id=132.;else if(id==132.)id=59.;
+ vec2 f=(fract(grid)-.5)*flip+.5;
+ vec2 tile=vec2(mod(id,8.),floor(id/8.));
+ vec2 atlasSize=vec2(8.,18.);
+ float ink=textureGrad(words,(tile+f)/atlasSize,du*flip/atlasSize,dv*flip/atlasSize).a;
+ 
+ if(debugMode==2){outColor=vec4((floor((row*rows.x+col+2.)/143.)*41.+i+1.)/255.,(id+1.)/255.,(floor(f.x*8.)+8.*floor(f.y*4.))/255.,1.);return;}
+ float light=.5+.5*cos(2.4*i+u+1.7);
+ float rim=pow(v,8.);
+ float fine=textureGrad(words,(tile+fract(vec2(f.x*2.,f.y*2.+.5)))/atlasSize,du*flip*2./atlasSize,dv*flip*2./atlasSize).a;
+ fine*=S(.22,.40,abs(f.y-.5));
+ float sparkle=pow(.5+.5*sin(index*123.+t*3.1),13.);
+ float glint=pow(.5+.5*cos(t*2.6+6.*u+12.*v+i),9.);
+ float r=hash(index);
+ vec3 tint=mix(vec3(.9,.065,.47),vec3(1.,.16,.28),light);
+ tint=mix(tint,mix(vec3(.74,.43,1.),vec3(1.,.72,.47),light),rim*.84);
+ float energy=.37+.42*r+.42*v+1.36*rim+.55*pow(abs(u),10.);
+ if(green){
+   tint=mix(vec3(.03,.80,.57),vec3(.67,1.,.69),.15+.4*light);
+   energy=.61+.48*r+.55*pow(abs(u),13.)+.91*exp(-abs(u)*14.);
+   if(i==32.) energy=1.38;
+ }
+ float close=S(13.5,20.,t)*(1.-S(23.6,27.45,t));
+ tint=mix(tint,vec3(1.,.85,.68),.37*sparkle+.21*glint+.25*close);
+ float flicker=.78+.21*r+.42*sparkle+.29*glint;
+ float lum=energy*flicker*mix(1.10,.53,close);
+ if(!green){
+   lum*=.67+.63*pow(v,5.)+.42*pow(abs(u),6.);
+   tint=mix(tint,vec3(1.,.1,.31),.43*(1.-close));
+   lum*=1.-.21*(1.-S(0.,9.,i));
+ }
+ if(!green)lum*=1.+.77*(1.-close)*pow(1.-v,1.8);
+ if(i==21.&&id==132.&&row==33.){
+  tint=mix(tint,vec3(1.,.88,.62),close);
+  lum=mix(lum,1.29,close);
+ }
+ if(i==21.&&id==0.)lum=mix(lum,1.13,close);
+ if(i==21.&&id==118.)lum=mix(lum,1.02,close);
+ if(green)lum*=1.25;
+ float brightness=1.-close;
+ vec3 color=tint*(ink*lum + fine*brightness*lum*.80)*smoothstep(-.7,1.56,t);
+ outColor=vec4(color, .47*close+.27);
+}
+`;
+function garden(atlas, random) {
+  const layer = document.createElement("canvas");
+  layer.width = 1080;
+  layer.height = 1920;
+  const gl = layer.getContext("webgl2", {
+    alpha: true,
+    premultipliedAlpha: true,
+    antialias: true,
+    preserveDrawingBuffer: true,
+  });
+  if (!gl) throw Error("This film requires WebGL 2.");
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(
+    gl.TEXTURE_2D,
+    gl.TEXTURE_MIN_FILTER,
+    gl.LINEAR_MIPMAP_LINEAR,
+  );
+  // The smaller glints sample actual letter strokes. During the approach the
+  // camera resolves their parent glyphs without a switch to a second scene.
+  const pVert =
+    `#version 300 es
+  precision highp float;
+  in vec4 data;
+  out vec3 radiance;
+  out float power;
+  ` +
+    surface +
+    `
+  void main(){
+    float i=data.x,u=data.y,v=data.z,r=data.w;
+    float phase=fract(r*113.05);
+    float loose=1.-S(-1.5,2.45,t+.9*(phase-.42));
+    vec3 p=world(i,u,v);
+    p+=vec3(cos(728.*r+t),sin(338.*r+t),cos(233.*r-t))*.036*pow(phase,6.)*(1.-flight());
+    p+=vec3(sin(r*722.+loose*4.),cos(r*343.-loose*3.),sin(r*122.))*3.*loose*loose;
+    vec3 q=project(p);
+    float shimmer=pow(.5+.5*sin(4.*t+382.*r),8.);
+    float rim=i<32.?pow(v,10.):pow(abs(u),9.);
+    float hot=S(.994,1.,r);
+    float scale=1.+flight()*.52;
+    float level=1.-S(13.,17.5,t)*(1.-leave());
+    level+=.32*hot*shimmer*(1.-level);
+    vec3 salmon=mix(vec3(1.,.075,.43),vec3(1.,.53,.38),.4+.5*sin(2.4*i+u+1.7));
+    vec3 base=i<32.?salmon:vec3(.22,1.,.61);
+    radiance=mix(base,vec3(1.,.95,.79),.13+.48*shimmer+.33*hot+.16*rim);
+    float density=i<32.?(.13+.23*v+.20*rim)*(.12+1.32*S(0.,19.,i)):.23;
+    density*=1.-.68*loose;
+    radiance*=level*mix(density*(.5+phase*.73+shimmer),.62+shimmer,hot);
+    power=hot;
+    gl_PointSize=scale*(2.16+1.46*phase+1.8*shimmer+hot*(4.+22.*shimmer));
+    gl_Position=vec4(q.xy,q.z-.001-.13*loose,1.);
+  }`;
+  const pFrag = `#version 300 es
+  precision highp float;
+  in vec3 radiance;
+  in float power;
+  out vec4 outColor;
+  void main(){
+   vec2 z=gl_PointCoord*2.-1.;
+   float r=length(z);
+   float star=exp(-45.*r*r)+pow(max(0.,1.-r),2.)*exp(-abs(z.x*z.y)*116.);
+   outColor=vec4(radiance*mix(exp(-4.2*r*r),star,power),0.);
+  }`;
+  function pass(arr, indices) {
+    const prog = gl.createProgram();
+    for (const [type, src] of [
+      [gl.VERTEX_SHADER, indices ? vertex : pVert],
+      [gl.FRAGMENT_SHADER, indices ? frag : pFrag],
+    ]) {
+      let shader = gl.createShader(type);
+      gl.shaderSource(shader, src);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
+        throw Error(gl.getShaderInfoLog(shader));
+      gl.attachShader(prog, shader);
+    }
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS))
+      throw Error(gl.getProgramInfoLog(prog));
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    let attr = gl.getAttribLocation(prog, "data");
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(attr);
+    gl.vertexAttribPointer(attr, 4, gl.FLOAT, false, 0, 0);
+
+    if (indices) {
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(
+        gl.ELEMENT_ARRAY_BUFFER,
+        new Uint32Array(indices),
+        gl.STATIC_DRAW,
+      );
+    }
+    const time = gl.getUniformLocation(prog, "t");
+    const debug = gl.getUniformLocation(prog, "debugMode");
+    return (t, mode = 0) => {
+      gl.useProgram(prog);
+      gl.bindVertexArray(vao);
+      gl.uniform1f(time, t);
+      gl.uniform1i(debug, mode);
+      if (indices) {
+        gl.disable(gl.BLEND);
+        gl.depthMask(true);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_INT, 0);
+      } else {
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE);
+        gl.depthMask(false);
+        gl.drawArrays(gl.POINTS, 0, arr.length / 4);
+      }
+      return layer;
+    };
+  }
+  const mesh = [],
+    indices = [];
+  for (let i = 0; i < 41; i++) {
+    const base = mesh.length / 4,
+      N = 108,
+      M = 72;
+    for (let y = 0; y <= M; y++)
+      for (let x = 0; x <= N; x++) {
+        mesh.push(i, (x * 2) / N - 1, y / M, 0);
+        const k = base + x + y * (N + 1);
+        if (y && x)
+          indices.push(k, k - 1, k - N - 1, k - N - 1, k - 1, k - N - 2);
+      }
+  }
+  gl.enable(gl.DEPTH_TEST);
+  const pixels = atlas.getContext("2d").getImageData(0, 0, 4096, 2304).data;
+  const marks = [];
+  for (let i = 0; i < 41; i++) {
+    const [nx, ny] =
+      i < 32 ? [10, 36] : i === 32 ? [91, 6] : i < 36 ? [12, 21] : [7, 9];
+    for (let row = 0; row < ny; row++) {
+      const offset =
+        i === 21 && abs(row - 33) <= 1 ? 0.336 : 0.35 * sin(row * 29 + i * 73);
+      for (let col = 0; col < nx; col++) {
+        let id = ((row * nx + col + i * 433) * 37) % 143;
+        if (id === 59) id = 132;
+        else if (id === 132) id = 59;
+        const at = (id % 8) * 512 + Math.floor(id / 8) * 128 * 4096;
+        const count = i < 32 ? (row === 35 ? 90 : 24) : i === 32 ? 19 : 37;
+        for (let n = 0; n < count; n++) {
+          let x, y;
+          do {
+            x = Math.floor(512 * random());
+            y = Math.floor(128 * random());
+          } while (pixels[4 * (at + 4096 * y + x) + 3] < 130);
+          let a = (col + (x + 0.5) / 512 - offset) / nx,
+            b = (row + (y + 0.5) / 128) / ny;
+          if (a >= 0 && a <= 1)
+            marks.push(i, 1 - 2 * (i < 32 ? a : b), i < 32 ? b : a, random());
+        }
+      }
+    }
+  }
+  const base = pass(mesh, indices),
+    stars = pass(marks, null);
+  window.visibility = (t) => {
+    base(t, 2);
+    const bytes = new Uint8Array(1080 * 1920 * 4);
+    gl.readPixels(0, 0, 1080, 1920, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
+    return bytes;
+  };
+  return (t, mode = 0) => {
+    base(t, mode);
+    if (!mode) stars(t, mode);
+    return layer;
+  };
+}
+</script>
+<script>
+// ---- film.js ----
+const W = 1080,
+  H = 1920,
+  L = 28,
+  canvas = document.querySelector("canvas"),
+  c = canvas.getContext("2d", { alpha: false });
+let seed = 143;
+const random = () =>
+  (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+function layer(w = W, h = H) {
+  const a = document.createElement("canvas");
+  a.width = w;
+  a.height = h;
+  return a.getContext("2d");
+}
+const clamp = (x) => Math.min(1, Math.max(0, x)),
+  S = (a, b, t) => {
+    let x = clamp((t - a) / (b - a));
+    return x * x * (3 - 2 * x);
+  },
+  mix = (a, b, t) => a + (b - a) * t;
+const { PI, sin, cos, abs, pow } = Math;
+const atlas = layer(8 * 512, 18 * 128);
+function lettering() {
+  languages.forEach(([name, s], i) => {
+    let x = (i % 8) * 512 + 256,
+      y = Math.floor(i / 8) * 128 + 64;
+    atlas.font = "58px Georgia, serif";
+    atlas.textAlign = "center";
+    atlas.direction = /[\u0590-\u08ff]/.test(s) ? "rtl" : "ltr";
+    let m = atlas.measureText(s);
+    let size = Math.min(
+      85,
+      (58 * 468) / m.width,
+      (58 * 102) / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent),
+    );
+    atlas.font = size + "px Georgia, serif";
+    m = atlas.measureText(s);
+    atlas.fillStyle = "white";
+    atlas.fillText(
+      s,
+      x,
+      y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2,
+    );
+  });
+}
+const halo = layer(540, 960),
+  small = layer(180, 320);
+function glow(img) {
+  c.save();
+  c.drawImage(img, 0, 0);
+  halo.clearRect(0, 0, 540, 960);
+  halo.drawImage(img, 0, 0, 540, 960);
+  small.clearRect(0, 0, 180, 320);
+  small.drawImage(halo.canvas, 0, 0, 180, 320);
+  c.globalCompositeOperation = "lighter";
+  c.filter = "blur(5px)";
+  c.globalAlpha = 0.48;
+  c.drawImage(halo.canvas, 0, 0, W, H);
+  c.filter = "blur(30px)";
+  c.globalAlpha = 0.44;
+  c.drawImage(small.canvas, 0, 0, W, H);
+  c.restore();
+}
+async function init() {
+  await Promise.all(
+    ['100px "Instrument Serif"', 'italic 100px "Instrument Serif"'].map((f) =>
+      document.fonts.load(f),
+    ),
+  );
+  lettering();
+  let flower = (window.flower = garden(atlas.canvas, random));
+  const paint = (t) => {
+    air(t);
+    fairy(t, false);
+    glow(flower(t));
+    fairy(t, true);
+    titles(t);
+  };
+  window.frame = paint;
+  window.cover = () => {
+    air(3);
+    c.save();
+    c.translate(540, 1120);
+    c.scale(1.03, 1.03);
+    c.translate(-540, -960);
+    glow(flower(9.12));
+    c.restore();
+    c.save();
+    c.translate(0, 170);
+    intro(0.9);
+    c.restore();
+  };
+  window.draw = (t) => {
+    frame(t);
+    return canvas.toDataURL("image/jpeg", 0.97).split(",")[1];
+  };
+  if (!location.search.includes("render")) play();
+}
+window.addEventListener("load", init);
+let playing = false;
+let elapsed = 0;
+let lastTime = 0;
+let animationId = null;
+
+function updatePlayButton() {
+  const button = document.getElementById("playPause");
+  if (button) button.textContent = playing ? "⏸ Pause" : "▶ Play";
+}
+
+function tick(now) {
+  if (!playing) return;
+  elapsed += (now - lastTime) / 1000;
+  lastTime = now;
+  frame(elapsed % L);
+  animationId = requestAnimationFrame(tick);
+}
+
+function play() {
+  if (playing) return;
+  playing = true;
+  lastTime = performance.now();
+  animationId = requestAnimationFrame(tick);
+  updatePlayButton();
+}
+
+function pause() {
+  playing = false;
+  if (animationId !== null) {
+    cancelAnimationFrame(animationId);
+    animationId = null;
+  }
+  updatePlayButton();
+}
+
+function restart() {
+  elapsed = 0;
+  frame(0);
+  if (playing) {
+    lastTime = performance.now();
+  } else {
+    play();
+  }
+}
+
+document.getElementById("playPause").addEventListener("click", () => {
+  if (playing) pause();
+  else play();
+});
+document.getElementById("restart").addEventListener("click", restart);
+</script>
+<script>
+// ---- sky.js ----
+// Floating dust, diffraction spikes and luminous clouds.
+const sky = layer(540, 960);
+function night() {
+  const a = sky.createImageData(540, 960);
+  const n = Float32Array.from({ length: 65536 }, random);
+  function noise(x, y) {
+    const k = (Math.floor(x) & 255) + ((Math.floor(y) & 255) << 8);
+    let dx = S(0, 1, x - Math.floor(x)),
+      dy = S(0, 1, y - Math.floor(y));
+    return mix(
+      mix(n[k], n[(k + 1) & 65535], dx),
+      mix(n[(k + 256) & 65535], n[(k + 257) & 65535], dx),
+      dy,
+    );
+  }
+  for (let y = 0; y < 960; y++)
+    for (let x = 0; x < 540; x++) {
+      let u = x / 540,
+        v = y / 960,
+        m = 0,
+        p = u * 4 + 7,
+        q = v * 5 - u * 3;
+      for (let j = 0; j < 8; j++) {
+        m += pow(0.59, j) * (noise(p, q) - 0.43);
+        [p, q] = [1.87 * p + 0.88 * q + 2, 0.88 * p - 1.87 * q + 3];
+      }
+      const haze =
+        pow(0.5 + 0.5 * sin(4.5 * v + 3.7 * u + 2.1 * m + 1), 4) * 0.62 +
+        pow(0.5 + 0.5 * cos(7 * v - 4.2 * u + 2 * m), 6) * 0.4;
+      let cloud = (0.33 + abs(m)) * haze,
+        r = Math.exp(-((u - 0.5) ** 2 * 3 + (v - 0.5) ** 2 * 11)),
+        grain = random() * 2;
+      a.data.set(
+        [
+          6 + grain + cloud * (19 + 23 * v) + r * 21,
+          3 + grain + cloud * 11 + r * 5,
+          14 + grain + cloud * 40 + r * 16,
+          255,
+        ],
+        (y * 540 + x) * 4,
+      );
+    }
+  sky.putImageData(a, 0, 0);
+}
+night();
+const stars = Array.from({ length: 1700 }, (_, i) => [
+  random() * 1320 - 660,
+  random() * 2200 - 1100,
+  random(),
+  random() * 6.283,
+  i % 6,
+]);
+function gleam(g, x, y, r, rot = 0) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(rot);
+  g.scale(r, r * 1.36);
+  g.beginPath();
+  g.moveTo(0, -1);
+  for (let j = 0; j < 4; j++) {
+    g.quadraticCurveTo(0.03, -0.036, 1, 0);
+    g.rotate(PI / 2);
+  }
+  g.fill();
+  g.restore();
+}
+function air(t) {
+  let d = S(13, 21, t),
+    shift = sin(t * 0.28) * 40;
+  c.drawImage(sky.canvas, -55 + shift, -82 - t * 2, W + 110, H + 230);
+  c.save();
+  c.globalCompositeOperation = "lighter";
+  for (let [x0, y0, v, a, i] of stars) {
+    let k = 1 + v * (0.035 * t + 0.82 * d),
+      x = 540 + x0 * k + 48 * sin(t * 0.21 + a),
+      y = 960 + y0 * k - v * t * 10;
+    if (x < 0 || x > W || y < 0 || y > H) continue;
+    let flick = pow(0.5 + 0.5 * sin(a * 7 + t * (1 + v)), 4);
+    c.fillStyle = [
+      "#fff3ea",
+      "#ffd9c7",
+      "#ff9da2",
+      "#aca1ff",
+      "#ffe4ab",
+      "#a8eeff",
+    ][i];
+    c.globalAlpha = (0.15 + 0.85 * flick) * (0.18 + 0.75 * v);
+    if (v > 0.937) {
+      c.shadowColor = c.fillStyle;
+      c.shadowBlur = 13;
+      gleam(c, x, y, (3 + flick * 14) * k * 0.83, 0.22 * sin(a + t * 0.51));
+      c.shadowBlur = 0;
+    } else {
+      c.beginPath();
+      c.arc(x, y, 0.62 + v * v * 2, 0, PI * 2);
+      c.fill();
+    }
+  }
+  c.restore();
+}
+// A moving trail of gold dust weaves around the stem.
+const dots = Array.from({ length: 6400 }, () => [
+  random(),
+  random() + random() + random() - 1.5,
+  random(),
+  random(),
+]);
+function fairy(t, front) {
+  const on = S(-0.4, 0.81, t) * (1 - S(8, 11.5, t));
+  if (!on) return;
+  c.save();
+  c.globalCompositeOperation = "lighter";
+  for (let [v, u, k, b] of dots) {
+    let a = v * 12 - t * 1.5 + 1.2;
+    if (sin(a) > 0 !== front) continue;
+    let r =
+      (265 + 152 * S(2, 9, t)) * (0.62 + 0.45 * sin(v * 3.13)) +
+      u * (14 + b ** 4 * 145);
+    let x = 540 + r * cos(a),
+      y = 1770 - 1390 * v + (100 + 85 * v) * sin(a) + 28 * u;
+    let strength =
+      on *
+      pow(sin(v * PI), 0.74) *
+      (0.25 + 0.75 * pow(0.5 + 0.5 * cos(t * 3.6 + k * 110), 4)) *
+      (front ? 0.92 : 0.62);
+    c.globalAlpha = strength;
+    c.fillStyle = k > 0.52 ? "#ffcd7f" : "#ff85ad";
+    let size = 1 + b * 2;
+    if (k > 0.994) gleam(c, x, y, 4 + 11 * strength, 0.15);
+    else c.fillRect(x, y, size, size);
+  }
+  c.restore();
+}
+</script>
+<script>
+// ---- titles.js ----
+const cream = "#fff4e5",
+  blush = "#ffacbd";
+function words(
+  s,
+  x,
+  y,
+  font,
+  color = cream,
+  strength = 1,
+  spacing = 0,
+  maxWidth = 950,
+) {
+  if (strength <= 0) return;
+  c.save();
+  c.textAlign = "center";
+  c.font = font;
+  c.letterSpacing = spacing + "px";
+  c.fillStyle = color;
+  c.globalAlpha = clamp(strength);
+  c.shadowColor = "#ef548ca1";
+  c.shadowBlur = 18;
+  c.fillText(s, x, y, maxWidth);
+  c.restore();
+}
+function intro(t) {
+  let a = 1 - S(3.29, 3.92, t);
+  const shade = c.createLinearGradient(0, 0, 0, 584);
+  shade.addColorStop(0, "#0a061355");
+  shade.addColorStop(0.78, "#0a051757");
+  shade.addColorStop(1, "#0d071800");
+  c.save();
+  c.globalAlpha = a;
+  c.fillStyle = shade;
+  c.fillRect(0, 0, W, 584);
+  c.restore();
+  c.save();
+  c.globalAlpha = a;
+  c.translate(540, 295 - 5 * t);
+  c.scale(0.96 + 0.018 * t, 0.96 + 0.018 * t);
+  c.translate(-540, -295);
+  let v = -18 + S(0.0, 0.82, t) * 18;
+  c.fillStyle = "#ffb48e";
+  gleam(c, 425, 165 + v, 9, 0.07 * t);
+  gleam(c, 655, 165 + v, 9, 0.07 * t);
+  words("POV", 545, 177 + v, "bold 32px Arial", blush, a, 11);
+  words(
+    "I coded you a rose that says",
+    540,
+    272 + v,
+    '76px "Instrument Serif", Georgia, serif',
+    cream,
+    a,
+  );
+  words("“I love you”", 540, 409 + v, 'italic 148px "Instrument Serif", Georgia, serif', "#ffc7ce", a);
+  words("in 143 languages.", 540, 502 + v, '76px "Instrument Serif", Georgia, serif', cream, a);
+  c.restore();
+}
+function titles(t) {
+  if (t < 3.92) intro(t);
+}
+</script>
+</html>
